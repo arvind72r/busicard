@@ -1,7 +1,38 @@
 {
   "expo": {
-    "name": "busicard",
+    "name": "BusiCard",
     "slug": "busicard",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#1a1a2e"
+    },
+    "ios": {
+      "bundleIdentifier": "com.busicard.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "BusiCard uses your camera to scan business cards.",
+        "NSPhotoLibraryUsageDescription": "BusiCard reads photos of business cards from your library.",
+        "NSContactsUsageDescription": "BusiCard saves received contacts to your Contacts app.",
+        "NSBluetoothAlwaysUsageDescription": "BusiCard uses Bluetooth to beam and receive business cards.",
+        "NSBluetoothPeripheralUsageDescription": "BusiCard uses Bluetooth to advertise your business card."
+      }
+    },
+    "android": {
+      "package": "com.busicard.app",
+      "permissions": [
+        "NFC",
+        "BLUETOOTH_SCAN",
+        "BLUETOOTH_CONNECT",
+        "BLUETOOTH_ADVERTISE",
+        "CAMERA",
+        "READ_CONTACTS",
+        "WRITE_CONTACTS"
+      ]
+    },
+    "plugins": [
+      "expo-camera",
+      "expo-image-picker"
+    ]
   }
 }
