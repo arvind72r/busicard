@@ -3,6 +3,22 @@ export interface ContactField {
   value: string;
 }
 
+export type SocialPlatform =
+  | 'LinkedIn' | 'X' | 'Instagram' | 'Facebook'
+  | 'GitHub' | 'YouTube' | 'WhatsApp' | 'Other';
+
+export interface SocialLink {
+  platform: SocialPlatform;
+  url: string;
+}
+
+export type PhoneLabel = 'Mobile' | 'Work' | 'Home' | 'Fax' | 'Other';
+
+export interface PhoneNumber {
+  label: PhoneLabel;
+  number: string;
+}
+
 export interface AppContact {
   id: string;
   // Text fields
@@ -11,10 +27,13 @@ export interface AppContact {
   company: string;
   jobTitle: string;
   email: string;
-  phone: string;
+  // Phone numbers (mobile, work, etc.) — can be multiple
+  phones: PhoneNumber[];
   website: string;
   address: string;
   notes: string;
+  // Social media links (LinkedIn, X, Instagram, etc.) — can be multiple
+  socials: SocialLink[];
   // Raw OCR text (full text of card)
   rawText: string;
   // URI to the stored card image

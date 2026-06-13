@@ -8,6 +8,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import { useContactStore } from '../store/useContactStore';
 import { APP_FIELDS } from '../utils/contact';
+import SocialLinksEditor from '../components/SocialLinksEditor';
+import PhoneNumbersEditor from '../components/PhoneNumbersEditor';
 import { RootStackParamList } from '../navigation';
 import { AppContact } from '../types';
 
@@ -71,6 +73,18 @@ export default function ContactDetailScreen() {
           )}
         </View>
       ))}
+
+      <PhoneNumbersEditor
+        phones={contact.phones}
+        editing={editing}
+        onChange={phones => setContact(prev => prev ? { ...prev, phones, updatedAt: new Date().toISOString() } : null)}
+      />
+
+      <SocialLinksEditor
+        socials={contact.socials}
+        editing={editing}
+        onChange={socials => setContact(prev => prev ? { ...prev, socials, updatedAt: new Date().toISOString() } : null)}
+      />
 
       {contact.rawText ? (
         <View style={styles.rawBox}>

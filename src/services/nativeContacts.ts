@@ -13,8 +13,14 @@ export async function saveToNativeContacts(c: AppContact): Promise<void> {
     jobTitle: c.jobTitle,
     department: '',
     emailAddresses: c.email ? [{ label: 'work', email: c.email }] : [],
-    phoneNumbers: c.phone ? [{ label: 'work', number: c.phone }] : [],
-    urlAddresses: c.website ? [{ label: 'work', url: c.website }] : [],
+    phoneNumbers: (c.phones ?? []).filter(p => p.number.trim()).map(p => ({
+      label: p.label.toLowerCase(), number: p.number,
+    })),
+    // Website plus every social link become native URL entries (labeled by platform)
+    urlAddresses: [
+      ...(c.website ? [{ label: 'work', url: c.website }] : []),
+      ...(c.socials ?? []).filter(s => s.url.trim()).map(s => ({ label: s.platform, url: s.url })),
+    ],
     postalAddresses: c.address ? [{
       label: 'work', street: c.address,
       city: '', state: '', region: '', postCode: '', country: '',
@@ -40,8 +46,15 @@ export function buildNativeFieldPreview(c: Partial<AppContact>): Array<{ nativeF
     { nativeField: 'Company', value: c.company ?? '' },
     { nativeField: 'Job Title', value: c.jobTitle ?? '' },
     { nativeField: 'Email (work)', value: c.email ?? '' },
-    { nativeField: 'Phone (work)', value: c.phone ?? '' },
+    // One native phone row per number, labeled (Mobile/Work/etc.)
+    ...(c.phones ?? []).filter(p => p.number.trim()).map(p => ({
+      nativeField: `Phone (${p.label})`, value: p.number,
+    })),
     { nativeField: 'Website', value: c.website ?? '' },
+    // One native URL row per social link, labeled by platform
+    ...(c.socials ?? []).filter(s => s.url.trim()).map(s => ({
+      nativeField: `URL (${s.platform})`, value: s.url,
+    })),
     { nativeField: 'Address', value: c.address ?? '' },
     { nativeField: 'Notes', value: c.notes ?? '' },
   ].filter(f => f.value.trim() !== '');

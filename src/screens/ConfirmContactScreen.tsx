@@ -19,6 +19,8 @@ import type { RouteProp } from '@react-navigation/native';
 import { useContactStore } from '../store/useContactStore';
 import { APP_FIELDS, emptyContact } from '../utils/contact';
 import { buildNativeFieldPreview, saveToNativeContacts } from '../services/nativeContacts';
+import SocialLinksEditor from '../components/SocialLinksEditor';
+import PhoneNumbersEditor from '../components/PhoneNumbersEditor';
 import { RootStackParamList } from '../navigation';
 import { AppContact } from '../types';
 import uuid from 'react-native-uuid';
@@ -116,6 +118,16 @@ export default function ConfirmContactScreen() {
           />
         </View>
       ))}
+      <PhoneNumbersEditor
+        phones={contact.phones}
+        editing
+        onChange={phones => setContact(prev => ({ ...prev, phones }))}
+      />
+      <SocialLinksEditor
+        socials={contact.socials}
+        editing
+        onChange={socials => setContact(prev => ({ ...prev, socials }))}
+      />
     </ScrollView>,
 
     // Pane 2: Native contacts mapping
