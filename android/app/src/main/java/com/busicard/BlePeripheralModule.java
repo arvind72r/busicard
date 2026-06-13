@@ -71,13 +71,20 @@ public class BlePeripheralModule extends ReactContextBaseJavaModule {
             });
             gattServer.addService(service);
 
-            // Advertise the service UUID
+            // A BLE advertisement is only 31 bytes. A 128-bit service UUID alone
+            // is 16 bytes, so the device name will not fit in the primary packet
+            // (that overflow is "Advertise failed: 1" = DATA_TOO_LARGE). Put the
+            // UUID in the advertisement and the device name in the separate
+            // 31-byte scan-response packet.
             AdvertiseSettings settings = new AdvertiseSettings.Builder()
                 .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
                 .setConnectable(true)
                 .build();
             AdvertiseData data = new AdvertiseData.Builder()
                 .addServiceUuid(new ParcelUuid(svcUUID))
+                .setIncludeDeviceName(false)
+                .build();
+            AdvertiseData scanResponse = new AdvertiseData.Builder()
                 .setIncludeDeviceName(true)
                 .build();
 
@@ -85,7 +92,7 @@ public class BlePeripheralModule extends ReactContextBaseJavaModule {
                 @Override public void onStartSuccess(AdvertiseSettings s) { promise.resolve(null); }
                 @Override public void onStartFailure(int errorCode) { promise.reject("BLE_ADV_FAIL", "Advertise failed: " + errorCode); }
             };
-            advertiser.startAdvertising(settings, data, advertiseCallback);
+            advertiser.startAdvertising(settings, data, scanResponse, advertiseCallback);
         } catch (Exception e) {
             promise.reject("BLE_ERROR", e.getMessage());
         }

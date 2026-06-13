@@ -123,7 +123,10 @@ export async function startAdvertising(myCard: AppContact): Promise<void> {
     throw new Error('BlePeripheral native module not found. Run native build.');
   }
   const payload = encodePayload(myCard);
-  const localName = `BusiCard:${myCard.firstName} ${myCard.lastName}`.trim();
+  // The name rides in the 31-byte BLE scan-response packet, so keep it short.
+  // "BusiCard:" (9 chars) prefix lets the receiver recognize our peers.
+  const name = `${myCard.firstName} ${myCard.lastName}`.trim().slice(0, 16);
+  const localName = `BusiCard:${name}`;
   await BlePeripheral.startAdvertising(localName, BUSICARD_SERVICE_UUID, BUSICARD_CHAR_UUID, payload);
 }
 
