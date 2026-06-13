@@ -14,10 +14,31 @@ import { BleManager, Device, State } from 'react-native-ble-plx';
 import { AppContact, InboxContact } from '../types';
 import { encodePayload, decodePayload } from './beamPayload';
 import uuid from 'react-native-uuid';
-import { Platform } from 'react-native';
+import { Platform, PermissionsAndroid, Permission } from 'react-native';
 
 export const BUSICARD_SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
 export const BUSICARD_CHAR_UUID = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+
+// On Android 12+ (API 31), BLUETOOTH_SCAN/CONNECT/ADVERTISE are runtime
+// permissions that must be requested before any BLE operation. On older
+// Android, BLE scanning requires location permission instead.
+export async function ensureBlePermissions(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  const api = typeof Platform.Version === 'number'
+    ? Platform.Version
+    : parseInt(String(Platform.Version), 10);
+
+  const perms: Permission[] = api >= 31
+    ? [
+        'android.permission.BLUETOOTH_CONNECT' as Permission,
+        'android.permission.BLUETOOTH_SCAN' as Permission,
+        'android.permission.BLUETOOTH_ADVERTISE' as Permission,
+      ]
+    : ['android.permission.ACCESS_FINE_LOCATION' as Permission];
+
+  const result = await PermissionsAndroid.requestMultiple(perms);
+  return perms.every(p => result[p] === PermissionsAndroid.RESULTS.GRANTED);
+}
 
 // Singleton BLE manager
 let manager: BleManager | null = null;

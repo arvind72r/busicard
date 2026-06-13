@@ -7,7 +7,7 @@ import { useContactStore } from '../store/useContactStore';
 import { beamViaNfc, stopNfc } from '../services/nfcService';
 import {
   waitForBleReady, scanForSenders, startAdvertising, stopAdvertising,
-  DiscoveredSender,
+  ensureBlePermissions, DiscoveredSender,
 } from '../services/bleService';
 
 type BeamMode = 'idle' | 'nfc_waiting' | 'ble_advertising' | 'ble_scanning';
@@ -45,6 +45,11 @@ export default function BeamScreen() {
   }
 
   async function startBle() {
+    const granted = await ensureBlePermissions();
+    if (!granted) {
+      Alert.alert('Permission needed', 'Bluetooth permissions are required to beam your card. Please allow them in Settings.');
+      return;
+    }
     const ready = await waitForBleReady();
     if (!ready) {
       Alert.alert('Bluetooth unavailable', 'Please enable Bluetooth and grant permissions.');

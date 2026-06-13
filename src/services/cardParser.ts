@@ -111,8 +111,11 @@ const COMPANY_HINTS = [
 // (so "cityjnidnbank" still matches the "cityunionbank" domain when OCR
 // garbles the middle of the word).
 function domainMatch(compact: string, root: string): boolean {
-  if (!root || root.length < 6 || compact.length < 6) return false;
+  if (!root || root.length < 6 || compact.length < 5) return false;
   if (compact.includes(root)) return true;
+  // Company text is a substring of the domain, e.g. "mobiles" within
+  // "izonmobiles", or "zonmobiles" within "izonmobiles".
+  if (compact.length >= 5 && root.includes(compact)) return true;
   return compact.slice(0, 4) === root.slice(0, 4) && compact.slice(-4) === root.slice(-4);
 }
 
@@ -179,6 +182,19 @@ function looksLikeName(line: string): boolean {
   // Most words start with an uppercase letter
   const capCount = words.filter(w => /^[A-Z]/.test(w)).length;
   return capCount >= Math.ceil(words.length / 2);
+}
+
+// Does a name word correspond to the email's local part? Uses token matching
+// (john.doe -> [john, doe]) so a company email like "izonmobiles" doesn't match
+// the company word "mobiles". For separator-less locals, only a prefix match
+// counts (a person's email usually starts with their name).
+function nameWordMatchesEmail(word: string, emailLocal: string): boolean {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!emailLocal || w.length < 2) return false;
+  const tokens = emailLocal.split(/[._\-+]+/).filter(Boolean);
+  if (tokens.includes(w)) return true;
+  if (tokens.length === 1 && w.length >= 3 && emailLocal.startsWith(w)) return true;
+  return false;
 }
 
 function parseLines(lines: string[], rawText: string): Partial<AppContact> {
@@ -268,7 +284,7 @@ function parseLines(lines: string[], rawText: string): Partial<AppContact> {
     if (!looksLikeName(line)) return;
     let score = 0;
     const words = line.toLowerCase().split(/\s+/);
-    if (emailLocal && words.some(w => emailLocal.includes(w) || w.includes(emailLocal))) score += 5;
+    if (words.some(w => nameWordMatchesEmail(w, emailLocal))) score += 5;
     if (words.length >= 2 && words.length <= 3) score += 2;
     if (line.split(/\s+/).every(w => /^[A-Z]/.test(w))) score += 1;
     // earlier lines slightly preferred (names usually near top)
@@ -309,24 +325,44 @@ function parseLines(lines: string[], rawText: string): Partial<AppContact> {
   const companyCandidates = textLines.filter(
     ({ i }) => !titleIdx.has(i) && i !== nameIdx && !addressIdx.has(i)
   );
-  let companyIdx = -1;
-  let bestCompanyScore = -1;
-  companyCandidates.forEach(({ line, i }) => {
+
+  const scoreCompany = (text: string): number => {
     let score = 0;
-    const compact = line.toLowerCase().replace(/[^a-z]/g, '');
+    const compact = text.toLowerCase().replace(/[^a-z]/g, '');
     if (domainMatch(compact, webRoot)) score += 5;
     if (domainMatch(compact, mailRoot)) score += 4;
     // Match hints as whole words so "inc" doesn't match "Since", etc.
-    if (COMPANY_HINTS.some(h => new RegExp(`\\b${h.replace(/\./g, '\\.')}\\b`, 'i').test(line))) score += 3;
-    if (!/\d/.test(line)) score += 0.5;
+    if (COMPANY_HINTS.some(h => new RegExp(`\\b${h.replace(/\./g, '\\.')}\\b`, 'i').test(text))) score += 3;
+    if (!/\d/.test(text)) score += 0.5;
     // Longer org names are more likely the company than a short tagline
-    score += Math.min(line.length / 40, 1) * 0.5;
-    if (score > bestCompanyScore) { bestCompanyScore = score; companyIdx = i; }
+    score += Math.min(text.length / 40, 1) * 0.5;
+    return score;
+  };
+
+  // Consider each candidate line on its own, plus adjacent pairs joined — so a
+  // company name split across two lines (a logo like "zON" + "MOBILES") can be
+  // recombined when the joined text matches the domain better.
+  type CompCand = { text: string; idxs: number[] };
+  const compCands: CompCand[] = companyCandidates.map(({ line, i }) => ({ text: line, idxs: [i] }));
+  for (let k = 0; k < companyCandidates.length - 1; k++) {
+    const a = companyCandidates[k];
+    const b = companyCandidates[k + 1];
+    if (b.i === a.i + 1) {
+      compCands.push({ text: `${a.line} ${b.line}`, idxs: [a.i, b.i] });
+    }
+  }
+
+  let bestCand: CompCand | null = null;
+  let bestCompanyScore = -1;
+  compCands.forEach(cand => {
+    const score = scoreCompany(cand.text);
+    if (score > bestCompanyScore) { bestCompanyScore = score; bestCand = cand; }
   });
+
   let company = '';
-  if (companyIdx >= 0 && bestCompanyScore >= 3) {
-    company = lines[companyIdx];
-    used.add(companyIdx);
+  if (bestCand && bestCompanyScore >= 3) {
+    company = (bestCand as CompCand).text;
+    (bestCand as CompCand).idxs.forEach(i => used.add(i));
   } else if (companyCandidates.length > 0) {
     company = companyCandidates[0].line;
     used.add(companyCandidates[0].i);

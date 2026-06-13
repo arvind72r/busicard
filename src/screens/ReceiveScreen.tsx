@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { listenForNfcBeam } from '../services/nfcService';
 import {
-  waitForBleReady, scanForSenders, receiveFromDevice, DiscoveredSender,
+  waitForBleReady, scanForSenders, receiveFromDevice, ensureBlePermissions, DiscoveredSender,
 } from '../services/bleService';
 import { useContactStore } from '../store/useContactStore';
 import { RootStackParamList } from '../navigation';
@@ -49,6 +49,11 @@ export default function ReceiveScreen() {
 
   // ── BLE ──────────────────────────────────────────────────────────────────
   async function startBleScan() {
+    const granted = await ensureBlePermissions();
+    if (!granted) {
+      Alert.alert('Permission needed', 'Bluetooth permissions are required to scan for nearby cards. Please allow them in Settings.');
+      return;
+    }
     const ready = await waitForBleReady();
     if (!ready) { Alert.alert('Bluetooth unavailable'); return; }
     setSenders([]);

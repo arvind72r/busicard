@@ -229,6 +229,33 @@ const fixtures: Fixture[] = [
     },
   },
   {
+    name: 'iZON Mobiles — company email, logo split across two lines',
+    raw: [
+      'zON',
+      'MOBILES',
+      'A.Jahufar Sadiq',
+      'M: 7299934445',
+      'P: 044-48522121',
+      'email : izonmobiles@gmail.com',
+      'www.izonmobiles.com',
+      'Old No - 17B, New No - 53A,',
+      'Duraisamy Road, Vadapalani,',
+      'Chennai - 600026.',
+    ].join('\n'),
+    expect: {
+      firstName: 'A.Jahufar',
+      lastName: 'Sadiq',
+      company: 'zON MOBILES',
+      email: 'izonmobiles@gmail.com',
+      website: 'www.izonmobiles.com',
+      addressIncludes: 'Duraisamy Road',
+      phones: [
+        { label: 'Mobile', number: '7299934445' },
+        { label: 'Work', number: '044-48522121' },
+      ],
+    },
+  },
+  {
     name: 'Online: Doctor with honorific, no company',
     raw: [
       'Dr. Emily Carter',
