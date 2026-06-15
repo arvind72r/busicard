@@ -45,7 +45,7 @@ export interface AppContact {
 // A contact pending user review (received via NFC or BLE, not yet saved)
 export interface InboxContact {
   id: string;
-  source: 'nfc' | 'bluetooth';
+  source: 'nfc' | 'bluetooth' | 'qr';
   senderDeviceName?: string;
   receivedAt: string;
   contact: Omit<AppContact, 'id' | 'createdAt' | 'updatedAt'>;

@@ -22,10 +22,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>BusiCard uses NFC to beam and receive business cards.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -33,6 +35,18 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>BusiCard uses Bluetooth to beam and receive business cards.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>BusiCard uses Bluetooth to advertise your business card.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>BusiCard uses your camera to scan business cards and QR codes.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>BusiCard saves received contacts to your Contacts app.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BusiCard reads photos of business cards from your library.</string>
+	<key>RCTNewArchEnabled</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>SplashScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

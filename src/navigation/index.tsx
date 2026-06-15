@@ -12,6 +12,8 @@ import ReceiveScreen from '../screens/ReceiveScreen';
 import InboxScreen from '../screens/InboxScreen';
 import ScanCardScreen from '../screens/ScanCardScreen';
 import ConfirmContactScreen from '../screens/ConfirmContactScreen';
+import QrShowScreen from '../screens/QrShowScreen';
+import QrScanScreen from '../screens/QrScanScreen';
 
 export type RootStackParamList = {
   Tabs: undefined;
@@ -20,6 +22,8 @@ export type RootStackParamList = {
   ConfirmContact: { inboxId?: string; scanned?: boolean };
   Beam: undefined;
   Receive: undefined;
+  QrShow: undefined;
+  QrScan: undefined;
 };
 
 export type TabParamList = {
@@ -63,6 +67,8 @@ export default function AppNavigator() {
         <Stack.Screen name="ConfirmContact" component={ConfirmContactScreen} options={{ title: 'Review Contact' }} />
         <Stack.Screen name="Beam" component={BeamScreen} options={{ title: 'Beam My Card' }} />
         <Stack.Screen name="Receive" component={ReceiveScreen} options={{ title: 'Receive Card' }} />
+        <Stack.Screen name="QrShow" component={QrShowScreen} options={{ title: 'My QR Code' }} />
+        <Stack.Screen name="QrScan" component={QrScanScreen} options={{ title: 'Scan QR Code' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

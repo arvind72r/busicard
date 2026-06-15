@@ -29,7 +29,9 @@ export default function InboxScreen() {
     const name = [item.contact.firstName, item.contact.lastName].filter(Boolean).join(' ')
       || item.contact.company || 'Unknown';
     const when = format(new Date(item.receivedAt), 'MMM d, h:mm a');
-    const via = item.source === 'nfc' ? '📶 NFC' : `🔵 ${item.senderDeviceName ?? 'Bluetooth'}`;
+    const via = item.source === 'nfc' ? '📶 NFC'
+      : item.source === 'qr' ? '🔳 QR Code'
+      : `🔵 ${item.senderDeviceName ?? 'Bluetooth'}`;
 
     return (
       <View style={styles.row}>

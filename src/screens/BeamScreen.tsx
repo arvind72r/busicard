@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert, FlatList,
+  ActivityIndicator, Alert, FlatList, ScrollView, Platform,
 } from 'react-native';
+
+// iOS Core NFC needs a paid-account entitlement and can't do phone-to-phone NFC,
+// so NFC is only offered on Android.
+const NFC_AVAILABLE = Platform.OS === 'android';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation';
 import { useContactStore } from '../store/useContactStore';
 import { beamViaNfc, stopNfc } from '../services/nfcService';
 import {
@@ -12,7 +19,10 @@ import {
 
 type BeamMode = 'idle' | 'nfc_waiting' | 'ble_advertising' | 'ble_scanning';
 
+type Nav = NativeStackNavigationProp<RootStackParamList>;
+
 export default function BeamScreen() {
+  const navigation = useNavigation<Nav>();
   const { myCard } = useContactStore();
   const [mode, setMode] = useState<BeamMode>('idle');
   const [bleDevices, setBleDevices] = useState<DiscoveredSender[]>([]);
@@ -70,32 +80,34 @@ export default function BeamScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 24 }}>
       <Text style={styles.title}>Beam My Card</Text>
       <Text style={styles.sub}>Send your business card to nearby BusiCard users.</Text>
 
-      {/* NFC section */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>📶  NFC</Text>
-        <Text style={styles.cardDesc}>Tap phones together. Both must have BusiCard open.</Text>
-        {mode === 'nfc_waiting' ? (
-          <View style={styles.waiting}>
-            <ActivityIndicator color="#2563eb" />
-            <Text style={styles.waitingText}>Waiting for tap…</Text>
-            <TouchableOpacity style={styles.btnCancel} onPress={cancelNfc}>
-              <Text style={styles.btnCancelText}>Cancel</Text>
+      {/* NFC section (Android only) */}
+      {NFC_AVAILABLE && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>📶  NFC</Text>
+          <Text style={styles.cardDesc}>Tap phones together. Both must have BusiCard open.</Text>
+          {mode === 'nfc_waiting' ? (
+            <View style={styles.waiting}>
+              <ActivityIndicator color="#2563eb" />
+              <Text style={styles.waitingText}>Waiting for tap…</Text>
+              <TouchableOpacity style={styles.btnCancel} onPress={cancelNfc}>
+                <Text style={styles.btnCancelText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[styles.btnPrimary, mode !== 'idle' && styles.btnDisabled]}
+              disabled={mode !== 'idle'}
+              onPress={startNfc}
+            >
+              <Text style={styles.btnText}>Start NFC Beam</Text>
             </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity
-            style={[styles.btnPrimary, mode !== 'idle' && styles.btnDisabled]}
-            disabled={mode !== 'idle'}
-            onPress={startNfc}
-          >
-            <Text style={styles.btnText}>Start NFC Beam</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+          )}
+        </View>
+      )}
 
       {/* BLE section */}
       <View style={styles.card}>
@@ -119,7 +131,20 @@ export default function BeamScreen() {
           </TouchableOpacity>
         )}
       </View>
-    </View>
+
+      {/* QR section */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>🔳  QR Code</Text>
+        <Text style={styles.cardDesc}>Show a QR code anyone can scan with their phone camera — no BusiCard needed.</Text>
+        <TouchableOpacity
+          style={[styles.btnQr, mode !== 'idle' && styles.btnDisabled]}
+          disabled={mode !== 'idle'}
+          onPress={() => navigation.navigate('QrShow')}
+        >
+          <Text style={styles.btnText}>Show QR Code</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -134,6 +159,7 @@ const styles = StyleSheet.create({
   cardDesc: { fontSize: 13, color: '#777', marginBottom: 14 },
   btnPrimary: { backgroundColor: '#2563eb', borderRadius: 10, padding: 13, alignItems: 'center' },
   btnBle: { backgroundColor: '#7c3aed', borderRadius: 10, padding: 13, alignItems: 'center' },
+  btnQr: { backgroundColor: '#0f766e', borderRadius: 10, padding: 13, alignItems: 'center' },
   btnDisabled: { opacity: 0.4 },
   btnText: { color: '#fff', fontWeight: '600', fontSize: 14 },
   waiting: { alignItems: 'center', gap: 8 },

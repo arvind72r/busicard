@@ -102,7 +102,7 @@ export async function getAllInbox(): Promise<InboxContact[]> {
   );
   return rows.map(r => ({
     id: r.id,
-    source: r.source as 'nfc' | 'bluetooth',
+    source: r.source as 'nfc' | 'bluetooth' | 'qr',
     senderDeviceName: r.senderDeviceName ?? undefined,
     receivedAt: r.receivedAt,
     contact: JSON.parse(r.contactJson),

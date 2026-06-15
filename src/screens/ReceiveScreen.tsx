@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert, FlatList,
+  ActivityIndicator, Alert, FlatList, Platform,
 } from 'react-native';
+
+// NFC is Android-only here (iOS Core NFC needs a paid entitlement).
+const NFC_AVAILABLE = Platform.OS === 'android';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { listenForNfcBeam } from '../services/nfcService';
@@ -99,27 +102,42 @@ export default function ReceiveScreen() {
       <Text style={styles.title}>Receive a Card</Text>
       <Text style={styles.sub}>Receive business cards via NFC tap or Bluetooth scan.</Text>
 
-      {/* NFC */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>📶  NFC — Tap to Receive</Text>
-        <Text style={styles.cardDesc}>Ask the sender to tap their phone to yours while they have BusiCard open in Beam mode.</Text>
-        {mode === 'nfc_listening' ? (
-          <View style={styles.waiting}>
-            <ActivityIndicator color="#2563eb" />
-            <Text style={styles.waitingText}>Waiting for NFC tap…</Text>
-            <TouchableOpacity style={styles.btnCancel} onPress={() => setMode('idle')}>
-              <Text style={styles.btnCancelText}>Cancel</Text>
+      {/* NFC (Android only) */}
+      {NFC_AVAILABLE && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>📶  NFC — Tap to Receive</Text>
+          <Text style={styles.cardDesc}>Ask the sender to tap their phone to yours while they have BusiCard open in Beam mode.</Text>
+          {mode === 'nfc_listening' ? (
+            <View style={styles.waiting}>
+              <ActivityIndicator color="#2563eb" />
+              <Text style={styles.waitingText}>Waiting for NFC tap…</Text>
+              <TouchableOpacity style={styles.btnCancel} onPress={() => setMode('idle')}>
+                <Text style={styles.btnCancelText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[styles.btnPrimary, mode !== 'idle' && styles.btnDisabled]}
+              disabled={mode !== 'idle'}
+              onPress={startNfcListen}
+            >
+              <Text style={styles.btnText}>Listen via NFC</Text>
             </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity
-            style={[styles.btnPrimary, mode !== 'idle' && styles.btnDisabled]}
-            disabled={mode !== 'idle'}
-            onPress={startNfcListen}
-          >
-            <Text style={styles.btnText}>Listen via NFC</Text>
-          </TouchableOpacity>
-        )}
+          )}
+        </View>
+      )}
+
+      {/* QR */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>🔳  QR Code — Scan to Receive</Text>
+        <Text style={styles.cardDesc}>Scan a BusiCard QR (or any contact QR) with your camera.</Text>
+        <TouchableOpacity
+          style={[styles.btnQr, mode !== 'idle' && styles.btnDisabled]}
+          disabled={mode !== 'idle'}
+          onPress={() => navigation.navigate('QrScan')}
+        >
+          <Text style={styles.btnText}>Scan QR Code</Text>
+        </TouchableOpacity>
       </View>
 
       {/* BLE */}
@@ -183,6 +201,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 17, fontWeight: '700', color: '#1a1a2e', marginBottom: 4 },
   cardDesc: { fontSize: 13, color: '#777', marginBottom: 14 },
   btnPrimary: { backgroundColor: '#2563eb', borderRadius: 10, padding: 13, alignItems: 'center' },
+  btnQr: { backgroundColor: '#0f766e', borderRadius: 10, padding: 13, alignItems: 'center' },
   btnBle: { backgroundColor: '#7c3aed', borderRadius: 10, padding: 13, alignItems: 'center' },
   btnDisabled: { opacity: 0.4 },
   btnText: { color: '#fff', fontWeight: '600', fontSize: 14 },
